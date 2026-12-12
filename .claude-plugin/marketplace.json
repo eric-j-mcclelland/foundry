@@ -1,0 +1,11 @@
+{
+  "name": "foundry",
+  "owner": { "name": "Eric" },
+  "plugins": [
+    {
+      "name": "foundry",
+      "source": "./",
+      "description": "Eric's app build pipeline: coordinator, one-change orchestrator, PR landing, board, prototype helper and six pipeline agents."
+    }
+  ]
+}

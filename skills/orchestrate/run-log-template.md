@@ -1,0 +1,41 @@
+# Run: <short title>
+
+- **Date:** YYYY-MM-DD
+- **Request (Eric's words):** <quote>
+- **Lane:** Light | UI | Full. <why>
+- **Epic:** <docs/epics/NN-name.md, or "none">
+- **Branch / worktree:** `<branch>` / `.worktrees/<slug>`
+- **Built from Eric's prototype branch:** `<branch>`, or "none"
+- **Status in one line:** <kept current by Orchestrate: last verdict and what's next>
+- **Stage:** <current stage, kept up to date by Orchestrate; see docs/epics/README.md>
+
+
+## Acceptance criteria
+<!-- PM fills this in. QA tests exactly these. -->
+- [ ] AC-1:
+- [ ] AC-2:
+
+## PM: requirements
+
+## Designer: spec
+
+## Architect: design and migration
+
+## Developer: implementation
+
+## Security: verification
+
+## QA: verification
+
+## PM: final review
+
+## Design system additions
+<!-- Designer only. Every component, variant, token or icon minted in docs/design-system/
+     this run, with a one-line reason. Copied into the PR. "None" if nothing was added. -->
+| Added | Why |
+|---|---|
+
+## Decisions and deviations
+<!-- Every agent adds to this. It is copied into the PR. Eric reads this. -->
+| Who | What | Why |
+|---|---|---|
