@@ -1,6 +1,6 @@
 {
   "name": "foundry",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Eric's app build pipeline: Maestro, Orchestrate, Land PR, Board, Prototype, and the pm, designer, architect, developer, security and qa agents.",
   "author": { "name": "Eric" }
 }

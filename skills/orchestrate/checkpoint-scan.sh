@@ -6,12 +6,16 @@
 #
 # prints one problem category per line (never the matched value) and nothing if clean.
 
-# Migration timestamps (Supabase file names and versions, e.g. 20261206120000_name.sql or
-# '20261206120000'): exactly 14 digits starting with 20, after a non-digit (or line start)
-# and followed by _ ' or ". They're dates, not card or account numbers, so they're blanked
-# out before the long-digit scan. Anything else 13 to 19 digits long still counts (PRD A-55).
+# Migration timestamps (Supabase file names and versions, e.g. 20261206120000_name.sql,
+# '20261206120000', or the bare version in a commit message): exactly 14 digits that read as
+# a real date and time, YYYYMMDDHHMMSS starting with 20 (month 01-12, day 01-31, hour 00-23,
+# minutes and seconds 00-59), with no digit right before or after. They're dates, not card or
+# account numbers, so they're blanked out before the long-digit scan. Anything else 13 to 19
+# digits long still counts (PRD A-55; bare timestamps allowed by Eric, 2026-12-12). Run twice
+# so two timestamps one character apart are both masked.
 checkpoint_mask_migration_timestamps() {
-  sed -E "s/(^|[^0-9])20[0-9]{12}([_'\"])/\\1MIGRATION_TIMESTAMP\\2/g"
+  local re='(^|[^0-9])20[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])([01][0-9]|2[0-3])[0-5][0-9][0-5][0-9]([^0-9]|$)'
+  sed -E -e "s/$re/\\1MIGRATION_TIMESTAMP\\5/g" -e "s/$re/\\1MIGRATION_TIMESTAMP\\5/g"
 }
 
 # _checkpoint_check <reason> <grep options and pattern...>  (text on stdin)
