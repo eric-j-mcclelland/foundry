@@ -46,10 +46,8 @@ Recommended process; follow it unless Eric asks otherwise in this session.
 - **Epic PR:** when every ticket is in, run one final pass on the epic branch yourself with
   orchestrate in **epic mode** (Security, then QA over the whole epic, then the PM's final
   review, then Land PR). One PR, one production deploy.
-- **Done:** once the PR is open (or merged, if it's one you may merge), delete your
-  check-in, unsubscribe from the PR, report to Eric and stop. Eric archives the sessions.
-- **Usage:** subscribe only to your own epic's PR. Keep the hourly check-in only while
-  ticket workers are running; delete it when none are. Don't poll.
+- **Done:** once the PR is open (or merged, if it's one you may merge), unsubscribe from the PR, report to Eric and stop. Eric archives the sessions.
+- **Usage:** subscribe only to your own epic's PR. Don't poll, and don't schedule check-ins.
 - The sections below still apply; where they say "change", read "ticket" for workers and
   "epic" for the PR.
 
@@ -139,21 +137,15 @@ Tell Eric one line per worker started.
 
 - Workers report back with `send_message`. When one reports a PR, `subscribe_pr_activity`
   on it so checks and comments reach you.
-- **Hourly check-in.** As soon as the first worker starts, create one recurring scheduled
-  task that wakes this session every hour (`create_trigger`, no `persistent_session_id`,
-  `cron_expression` `0 * * * *`, `initiation` `human_request`, name
-  `<Project> Maestro check-in`), with the prompt: *"Maestro check-in: check every worker
-  in the plan, pick up any that stopped, start what's next, merge what's ready."* Keep its
-  trigger id in your task list. Make only one; if one already exists for this session
-  (`list_triggers`), reuse it. This is what gets the plan moving again on its own after
-  Eric's plan hits its usage limit: everything stops at the limit, and the first check-in
-  after the allowance resets picks it all back up. Don't poll in any other way.
-- **At each check-in** (or when anything wakes you): `list_sessions` with `children: true`
+- **No scheduled check-ins** (Eric, 2026-12-12). Worker messages and PR events wake you;
+  nothing else does. If a usage limit stops everything, the plan stays paused until Eric
+  comes back and says "carry on". Every stage is already saved on GitHub, so nothing is lost.
+- **Whenever you're woken** (a worker message, a PR event, or Eric saying "carry on"): `list_sessions` with `children: true`
   and, for each worker still running, `get_session`. A worker whose `status_bucket` is
   `failed`, that shows as `disconnected`, or that has been idle for an hour without
   reporting has most likely been cut off by the usage limit: send it *"You were
   interrupted. Carry on from where you stopped: follow 'Picking up after a stop' in the
-  orchestrate skill."* If the same worker is still stuck after two check-ins, read its last
+  orchestrate skill."* If the same worker is still stuck the next time you're woken, read its last
   events (`list_events`) and tell Eric in one line. Then start whatever is next in the plan
   and merge what's ready (section 5). If nothing changed, end the turn without messaging
   Eric.
@@ -182,7 +174,7 @@ The Maestro merges a PR **only if every one of these is true**:
         skipped or neutral is **not** a pass.
       - **Information-only checks** the profile lists may finish neutral or skipped;
         that's fine.
-      If anything above isn't met, don't merge: wait for the next check-in, or send a
+      If anything above isn't met, don't merge: wait for the next PR event, or send a
       failed PR back to its worker. GitHub doesn't lock the merge button on our plan, so
       this rule is the lock.
 - [ ] The branch is up to date with `main`. If it's behind, update it
@@ -223,7 +215,7 @@ summary:
 | Shared invites | **Waiting for you**: adds a database table | PR link |
 | New import format | Blocked: needs a sample file | (what you recommend) |
 
-Then delete the hourly check-in (`delete_trigger`) and stop. Leave the worker sessions as
+Then stop. Leave the worker sessions as
 they are; Eric can archive them.
 
 ## Rules

@@ -56,7 +56,7 @@ tickets. Picking a stage chip opens the epics that have tickets at that stage.
 - Ticked box **on main** shows as **Done**.
 - No `Stage:` written: Not started (or Done if ticked), so older epic files still work.
 - A run branch with no PR and no commits for 2 days gets flagged "no activity". It has
-  probably stopped (usage limit, or blocked) and the Maestro's check-in should pick it up.
+  probably stopped (usage limit, or blocked) and Eric can tell its Maestro to "carry on".
 
 ## Rules
 
