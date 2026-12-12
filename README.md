@@ -40,7 +40,7 @@ Add to the app's `.claude/settings.json` (committed), with the version to use:
 {
   "extraKnownMarketplaces": {
     "foundry": {
-      "source": { "source": "github", "repo": "eric-j-mcclelland/foundry", "ref": "v1.0.0" }
+      "source": { "source": "github", "repo": "eric-j-mcclelland/foundry", "ref": "release/v1.0.0" }
     }
   },
   "enabledPlugins": { "foundry@foundry": true }
@@ -57,8 +57,10 @@ For Codex, see `platforms/codex.md`.
 
 1. Change it here, in a PR. To change a role, edit `roles/<role>.md`, then run
    `node tools/build.mjs`. Bump `version` in `.claude-plugin/plugin.json`.
-2. After merging, tag the release (`v1.1.0`).
-3. In each app, when ready, change `ref` to the new tag in that app's PR. That PR waits for
+2. After merging, push a release branch for it (`release/v1.1.0`) and never change it
+   afterwards. (Release branches rather than tags: Claude's cloud sessions can push
+   branches but not tags.)
+3. In each app, when ready, change `ref` to the new release branch in that app's PR. That PR waits for
    Eric (it changes the pipeline).
 
 Apps are pinned on purpose: a change made for one app never lands in another mid-epic.
