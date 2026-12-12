@@ -5,6 +5,9 @@ description: Opens the pull request at the end of a Foundry pipeline run. Use on
 
 # Land PR: open the PR, then stop
 
+> **Platform:** tool and command names below are Claude Code's. On another platform, use
+> the equivalents in Foundry's `platforms/<platform>.md` (for example `platforms/codex.md`).
+
 ## 1. Preconditions: refuse to run unless all are true
 
 Read the run log. If any of these fail, stop and tell Orchestrate which one:
@@ -44,7 +47,7 @@ Read the run log. If any of these fail, stop and tell Orchestrate which one:
    needed) if **any** of these is true, and list every reason in the PR's **Merge** section:
    - It has a database migration.
    - It's the PRD / epic slicing PR (first full build).
-   - It changes the pipeline or the rules: `CLAUDE.md`, anything under `.claude/` or
+   - It changes the pipeline or the rules: `AGENTS.md`, `CLAUDE.md`, anything under `.claude/`, `.codex/` or
      `.github/` (including the Foundry version the project uses), or a decision record
      about security or privacy.
    - It changes sign-in, accounts, or who can see which data (auth or RLS).

@@ -1,6 +1,6 @@
 # Foundry project profile
 
-<!-- Copy this to .claude/foundry.md in an app repo and fill in every section.
+<!-- Copy this to docs/foundry.md in an app repo and fill in every section.
      Foundry's agents and skills read it for everything that's specific to this app.
      Keep it short: it's read at the start of every agent's turn. -->
 

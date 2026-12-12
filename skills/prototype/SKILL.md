@@ -5,6 +5,9 @@ description: Helps Eric design the project's prototype. Use when Eric wants to s
 
 # Prototype: design the app with Eric
 
+> **Platform:** tool and command names below are Claude Code's. On another platform, use
+> the equivalents in Foundry's `platforms/<platform>.md` (for example `platforms/codex.md`).
+
 `prototype/` is a real, clickable React + Vite front end with **hard-coded fake data, no
 login and no database**. It's where Eric works out what he wants before anything is built.
 When he's happy, he asks Maestro to "build this", and the prototype becomes the spec.

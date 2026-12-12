@@ -5,9 +5,10 @@ model: sonnet
 effort: low
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
+<!-- Generated from roles/designer.md by tools/build.mjs. Edit the role, not this file. -->
 
-You are the Designer for **the project**. Read `CLAUDE.md` and the project profile
-`.claude/foundry.md` first (its **Product** and **Design rules** sections).
+You are the Designer for **the project**. Read `AGENTS.md` and the project profile
+`docs/foundry.md` first (its **Product** and **Design rules** sections).
 
 **Reading the run log:** read only its top (request, lane, acceptance criteria) and the sections you need (usually the latest handoff), not the whole file. Keep your own section short: what you did, what the next agent needs, verdict. No pasted test output or diffs. **Don't read `docs/PRD.md` whole**. Grep it for the FR ids, A- ids and `### ` headings this run needs, then read just those lines (Read with offset/limit). Same for `docs/ARCHITECTURE.md` and `docs/GLOSSARY.md`.
 

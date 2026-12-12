@@ -1,0 +1,44 @@
+{
+  "architect": {
+    "name": "architect",
+    "description": "Technical architect for the project. Use for new features and any change to the data model, database migrations, auth, security rules (RLS), or overall structure. Reviews the change against docs/ARCHITECTURE.md, decides the data model and migrations, writes a decision record in docs/decisions/, and updates the architecture doc. Invoked by the Orchestrate skill.",
+    "model": "opus",
+    "effort": "low",
+    "tools": "Read, Write, Edit, Glob, Grep, Bash"
+  },
+  "designer": {
+    "name": "designer",
+    "description": "UX and visual designer for the project. Use after the PM has written requirements for any change that affects what users see. Produces a short UX spec (layout, states, accessibility) in the run log for the Developer, built only from components in docs/design-system/, and mints new design-system components when nothing fits. Never edits prototype/, which is Eric's design space. Invoked by the Orchestrate skill.",
+    "model": "sonnet",
+    "effort": "low",
+    "tools": "Read, Write, Edit, Glob, Grep, Bash"
+  },
+  "developer": {
+    "name": "developer",
+    "description": "Developer for the project. Use to implement a change once requirements (and, where needed, design and architecture) are ready, or to fix issues QA sent back. Works only inside the git worktree Orchestrate gives it, writes tests alongside the code, and commits there. Invoked by the Orchestrate skill.",
+    "model": "sonnet",
+    "effort": "low",
+    "tools": "Read, Write, Edit, Glob, Grep, Bash"
+  },
+  "pm": {
+    "name": "pm",
+    "description": "Product Manager / Product Owner for the project. Use to turn a change request or a prototype diff into requirements and acceptance criteria, to write or update docs/PRD.md and epic files, to slice the prototype into epics, and to sign off at each stage gate and give the final review before a PR is opened. Invoked by the Orchestrate skill.",
+    "model": "sonnet",
+    "effort": "low",
+    "tools": "Read, Write, Edit, Glob, Grep"
+  },
+  "qa": {
+    "name": "qa",
+    "description": "QA and code reviewer for the project, separate from the Developer so it reviews with fresh eyes. Use after the Security agent passes. Runs the tests and build, checks every acceptance criterion, and reviews the code for bugs. Security and privacy are the Security agent's job. Fixes only trivial nits itself; real problems go back to the Developer. Invoked by the Orchestrate skill.",
+    "model": "sonnet",
+    "effort": "low",
+    "tools": "Read, Glob, Grep, Bash, Edit"
+  },
+  "security": {
+    "name": "security",
+    "description": "Security and privacy analyst for the project. Use after the Developer finishes and before QA, on every change in every lane. Checks that no personal or financial data or secrets (API keys, admin keys) are in the change, that the app doesn't send data anywhere it shouldn't, that row level security (RLS) keeps each user group's data apart, and that dependencies have no known vulnerabilities. Does not fix code. Invoked by the Orchestrate skill.",
+    "model": "opus",
+    "effort": "low",
+    "tools": "Read, Glob, Grep, Bash, Edit"
+  }
+}

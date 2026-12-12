@@ -29,9 +29,9 @@ const git = (...a) => execFileSync("git", ["-C", repo, ...a], { encoding: "utf8"
 const tryGit = (...a) => { try { return git(...a); } catch { return null; } };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const warnings = [];
-// Product name from the project profile (.claude/foundry.md, "- **Name:** ..."), else the folder name.
+// Product name from the project profile (docs/foundry.md, "- **Name:** ..."), else the folder name.
 const PROJECT = (() => {
-  try { const m = readFileSync(`${repo}/.claude/foundry.md`, "utf8").match(/^- \*\*Name:\*\*\s*(.+)$/m); if (m) return m[1].trim(); } catch {}
+  try { const m = readFileSync(`${repo}/docs/foundry.md`, "utf8").match(/^- \*\*Name:\*\*\s*(.+)$/m); if (m) return m[1].trim(); } catch {}
   return repo.replace(/\/+$/, "").split("/").pop();
 })();
 

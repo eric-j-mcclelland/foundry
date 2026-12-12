@@ -5,6 +5,9 @@ description: Runs ONE change to the project's real app through the build pipelin
 
 # Orchestrate: run one change through the pipeline
 
+> **Platform:** tool and command names below are Claude Code's. On another platform, use
+> the equivalents in Foundry's `platforms/<platform>.md` (for example `platforms/codex.md`).
+
 You run in a session of your own: usually a **worker session the Maestro started** (its
 first message says so and gives the Maestro's session id), sometimes a session Eric
 started himself. You coordinate; the agents do the work. Write **one short line per
@@ -17,8 +20,8 @@ Maestro worker, never ask Eric questions: make the sensible assumption and recor
 
 ## Before you start
 
-Read the project profile `.claude/foundry.md` (product name, checks, deploys, pipeline notes) and
-`CLAUDE.md`. The agents below are this plugin's: invoke them as `foundry:pm`,
+Read the project profile `docs/foundry.md` (product name, checks, deploys, pipeline notes) and
+`AGENTS.md`. The agents below are this plugin's: invoke them as `foundry:pm`,
 `foundry:designer`, `foundry:architect`, `foundry:developer`, `foundry:security` and
 `foundry:qa`. If the project defines its own agent with the same role, it still uses
 Foundry's.

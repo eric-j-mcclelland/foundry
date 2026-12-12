@@ -1,37 +1,40 @@
 # Foundry
 
-Eric's app build pipeline, packaged as a Claude Code plugin so every app repo shares one
-copy. Budgerigar uses it; Red Tome and later apps can too.
+Eric's app build pipeline, shared by every app repo (Budgerigar first, Red Tome next).
+Written to run on Claude Code today and on OpenAI Codex later: almost everything is plain
+markdown both read, and each platform gets one short mapping file.
 
-## What's in it
+## Layout
 
-| Part | What it does |
-|---|---|
-| `skills/maestro` | The coordinator Eric talks to: splits a list into changes, starts one cloud worker per change, merges safe PRs, holds risky ones for Eric |
-| `skills/orchestrate` | Runs one change through the agents, in a lane (Light, UI, Full), with checkpoint pushes |
-| `skills/land-pr` | Opens the PR, labels `needs-eric` when risky, waits for checks, stops. Never merges |
-| `skills/board` | Builds the sprint board from the epic files |
-| `skills/prototype` | Helps Eric design in `prototype/` with fake data |
-| `agents/` | `pm`, `designer`, `architect`, `developer`, `security`, `qa` |
+| Folder | What | Platform |
+|---|---|---|
+| `roles/` | The six agents' instructions: pm, designer, architect, developer, security, qa. **Edit roles here** | Shared |
+| `skills/` | maestro (coordinator), orchestrate (one change), land-pr, board, prototype. Standard `SKILL.md` format | Shared |
+| `templates/foundry.md` | Blank project profile for a new app | Shared |
+| `platforms/` | One file per platform mapping each action (start a worker, watch a PR, ...) to its commands | One each |
+| `agents/` | Claude Code agent files, **generated** from `roles/` by `tools/build.mjs` | Claude |
+| `.claude-plugin/` | Claude Code plugin and marketplace manifests | Claude |
+| `tools/` | `build.mjs` and the Claude headers (model per role) | Claude |
 
-Inside an app the skills and agents are named `foundry:maestro`, `foundry:security` and so on.
+Skills use Claude Code's command names; `platforms/codex.md` gives the Codex equivalents
+and what's still to confirm there.
 
 ## What stays in each app
 
 Foundry is the **how we build**. Each app keeps the **what this app is**:
 
-- `CLAUDE.md`: the app's rules and conventions.
-- `.claude/foundry.md`: the **project profile**. The product name, required checks, deploy
-  budget, data rules, who owns which data (for RLS), allowed keys and hosts, privacy scan
-  patterns, design rules and pipeline notes. Start from `templates/foundry.md`.
+- `AGENTS.md`: the app's rules. `CLAUDE.md` is one line, `@AGENTS.md`, so both tools read it.
+- `docs/foundry.md`: the **project profile**. Product name, required checks, deploy budget,
+  data rules, who owns which data (for RLS), allowed keys and hosts, privacy scan patterns,
+  design rules and pipeline notes. Start from `templates/foundry.md`.
 - `docs/` (PRD, architecture, decisions, epics, runs, design system) and `prototype/`.
 
-The agents always read the app's `CLAUDE.md` and profile first, so one Security agent can
-guard a budgeting app's bank data and a book app's reading lists.
+Every role reads the app's `AGENTS.md` and profile first, so one Security role can guard a
+budgeting app's bank data and a book app's reading lists.
 
-## Using it in an app
+## Using it in an app (Claude Code)
 
-Add this to the app's `.claude/settings.json` (committed), with the version to use:
+Add to the app's `.claude/settings.json` (committed), with the version to use:
 
 ```json
 {
@@ -44,20 +47,24 @@ Add this to the app's `.claude/settings.json` (committed), with the version to u
 }
 ```
 
-Every Claude session that opens the app, including cloud sessions, then loads Foundry.
-The repo is private, so the Claude GitHub app needs access to it as well as to the app.
+Every Claude session that opens the app, cloud sessions included, then loads Foundry as
+`foundry:maestro`, `foundry:security` and so on. The repo is private, so the Claude GitHub
+app needs access to it as well as to the app.
+
+For Codex, see `platforms/codex.md`.
 
 ## Changing Foundry
 
-1. Change it here, in a PR. Bump `version` in `.claude-plugin/plugin.json`.
-2. After merging, tag the release: `v1.1.0`.
-3. In each app, when you're ready, change `ref` to the new tag in that app's PR. That PR
-   waits for Eric (it changes the pipeline).
+1. Change it here, in a PR. To change a role, edit `roles/<role>.md`, then run
+   `node tools/build.mjs`. Bump `version` in `.claude-plugin/plugin.json`.
+2. After merging, tag the release (`v1.1.0`).
+3. In each app, when ready, change `ref` to the new tag in that app's PR. That PR waits for
+   Eric (it changes the pipeline).
 
-Apps are pinned on purpose: a change made for one app never lands in another halfway
-through an epic.
+Apps are pinned on purpose: a change made for one app never lands in another mid-epic.
 
 ## Tests
 
-`skills/orchestrate/test-checkpoint-scan.sh` tests the checkpoint push's safety scan.
-`claude plugin validate .` checks the plugin's structure.
+- `node tools/build.mjs --check`: `agents/` matches `roles/`.
+- `skills/orchestrate/test-checkpoint-scan.sh`: the checkpoint push's safety scan.
+- `claude plugin validate .`: the Claude plugin's structure.

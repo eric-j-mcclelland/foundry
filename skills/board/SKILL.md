@@ -5,6 +5,9 @@ description: Shows the project's sprint board, with every epic, its tickets and 
 
 # Board: show every epic and ticket by stage
 
+> **Platform:** tool and command names below are Claude Code's. On another platform, use
+> the equivalents in Foundry's `platforms/<platform>.md` (for example `platforms/codex.md`).
+
 The board is built fresh each time from what's in git, so it's never out of date and never
 committed. Ticket stages are written into the epic files by the pipeline (Orchestrate sets
 them at every checkpoint; see `docs/epics/README.md` for the stages and their meaning).
@@ -34,7 +37,7 @@ It prints a short summary in markdown and writes the board page. If it prints a 
 
 ## 2. Show it
 
-- Publish the page with the Artifact tool, title **<Project> board** (the product name from `.claude/foundry.md`), icon `board`. Keep
+- Publish the page with the Artifact tool, title **<Project> board** (the product name from `docs/foundry.md`), icon `board`. Keep
   one board link for Eric: if this conversation already published it, republish the same
   file path; otherwise list your artifacts, and if one is there, read it
   and republish to its URL. Only create a new one if none exists.

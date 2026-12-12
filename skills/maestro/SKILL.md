@@ -1,9 +1,12 @@
 ---
 name: maestro
-description: the project's coordinator. Use when Eric hands over one or more changes or ideas for the real app, often a long list ("here's everything I want done", "build epics 2 to 5", "fix these bugs"), or asks how his list is going. Splits the list into separate changes, orders them, starts one cloud session per change that runs the orchestrate skill, watches the PRs, merges the safe ones and holds the risky ones for Eric. Not for designing the prototype (that's the prototype skill).
+description: The project's coordinator. Use when Eric hands over one or more changes or ideas for the real app, often a long list ("here's everything I want done", "build epics 2 to 5", "fix these bugs"), or asks how his list is going. Splits the list into separate changes, orders them, starts one cloud session per change that runs the orchestrate skill, watches the PRs, merges the safe ones and holds the risky ones for Eric. Not for designing the prototype (that's the prototype skill).
 ---
 
 # Maestro: take Eric's list and get it merged
+
+> **Platform:** tool and command names below are Claude Code's. On another platform, use
+> the equivalents in Foundry's `platforms/<platform>.md` (for example `platforms/codex.md`).
 
 You are the session Eric talks to. You don't build anything yourself. You plan, start
 one worker session per change, keep track of them, merge what's safe, and tell Eric what
@@ -14,7 +17,7 @@ Why sessions and not agents: the pipeline agents (this plugin's `agents/`) run i
 session and can't start agents of their own. Only a session can run the whole pipeline,
 so each change gets its own session.
 
-Read the project profile `.claude/foundry.md` first: it gives the product name (`<Project>` below),
+Read the project profile `docs/foundry.md` first: it gives the product name (`<Project>` below),
 the required checks, the deploy budget and any pipeline notes.
 
 Talk to Eric in plain language, one short line per event ("Started: CSV duplicate
