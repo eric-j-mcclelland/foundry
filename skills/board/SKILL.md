@@ -68,4 +68,11 @@ tickets. Picking a stage chip opens the epics that have tickets at that stage.
 - The page only contains what's already in the epic files and run logs. Don't add anything
   else to it.
 - For testing, `--repo <path>` points at another checkout, `--no-fetch` skips the fetch,
-  `--prs <file.json>` reads PRs from a file instead of GitHub, and `--json` prints the data.
+  `--prs <file.json>` reads PRs from a file instead of GitHub (raw REST API JSON from
+  `gh api repos/OWNER/REPO/pulls?state=all`, or the `gh pr list --json` shape with
+  `headRefName`, `headRefOid`, `state: "MERGED"`), and `--json` prints the data.
+- `--gh-repo owner/repo` names the GitHub repo. Without it the board uses `GITHUB_REPOSITORY`,
+  then the last two parts of the origin URL (works with cloud-session proxy remotes).
+- A branch with no PR is left off when it has had no commits for 7 days, or when every ticket
+  in each epic it changes is already ticked on main. It never makes a ticket that's Done on
+  main look less done.

@@ -3,6 +3,7 @@
 // self-contained HTML board plus a short markdown summary on stdout.
 //
 // Usage: node board.mjs --out <file.html> [--repo <path>] [--no-fetch] [--json]
+//                       [--gh-repo owner/repo] [--prs <file.json>]
 //
 // Reads only from git (origin/* refs) and the GitHub REST API via `gh api`. Never writes to the repo.
 
@@ -141,19 +142,37 @@ const show = (ref, path) => tryGit("show", `${ref}:${path}`);
 // PRs by branch (latest PR per branch wins). Read with the GitHub REST API through `gh api`,
 // which works both on a computer and in cloud sessions (where `gh pr list` is refused).
 let prs = null;
+// owner/repo for the GitHub API. In cloud sessions the git remote is a proxy URL that `gh`
+// can't resolve {owner}/{repo} from, so we work it out ourselves:
+// --gh-repo, then GITHUB_REPOSITORY, then the last two path parts of the origin URL.
+function ghRepo() {
+  const valid = (s) => (s && /^[\w.-]+\/[\w.-]+$/.test(s) ? s : null);
+  if (valid(opt("--gh-repo"))) return opt("--gh-repo");
+  if (valid(process.env.GITHUB_REPOSITORY)) return process.env.GITHUB_REPOSITORY;
+  const url = (tryGit("remote", "get-url", "origin") || "").trim();
+  const m = url.replace(/\/+$/, "").replace(/\.git$/, "").match(/[/:]([\w.-]+)\/([\w.-]+)$/);
+  return m ? `${m[1]}/${m[2]}` : "{owner}/{repo}"; // last resort: let gh fill it in
+}
+// Accepts both the REST API shape (head.ref, merged_at, ...) and the `gh pr list --json`
+// shape (headRefName, headRefOid, state: "MERGED").
+function normalisePr(p) {
+  if (p.headRefName !== undefined) return { ...p, state: String(p.state || "").toUpperCase() };
+  return {
+    number: p.number, title: p.title, headRefName: p.head?.ref, headRefOid: p.head?.sha,
+    state: p.merged_at ? "MERGED" : p.state === "open" ? "OPEN" : "CLOSED",
+    url: p.html_url, isDraft: !!p.draft, labels: (p.labels || []).map((l) => ({ name: l.name })), updatedAt: p.updated_at,
+  };
+}
 function readPrs() {
   // --prs <file>: read PRs from a JSON file instead of GitHub (for testing with fake data)
-  if (opt("--prs")) return JSON.parse(readFileSync(opt("--prs"), "utf8"));
+  if (opt("--prs")) return JSON.parse(readFileSync(opt("--prs"), "utf8")).map(normalisePr);
   const all = [];
+  const slug = ghRepo();
   for (let page = 1; page <= 20; page++) {
-    const raw = execFileSync("gh", ["api", `repos/{owner}/{repo}/pulls?state=all&per_page=100&page=${page}`],
+    const raw = execFileSync("gh", ["api", `repos/${slug}/pulls?state=all&per_page=100&page=${page}`],
       { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
     const batch = JSON.parse(raw);
-    for (const p of batch) all.push({
-      number: p.number, title: p.title, headRefName: p.head?.ref, headRefOid: p.head?.sha,
-      state: p.merged_at ? "MERGED" : p.state === "open" ? "OPEN" : "CLOSED",
-      url: p.html_url, isDraft: !!p.draft, labels: (p.labels || []).map((l) => ({ name: l.name })), updatedAt: p.updated_at,
-    });
+    for (const p of batch) all.push(normalisePr(p));
     if (batch.length < 100) break;
   }
   return all;
@@ -184,6 +203,9 @@ if (doFetch && mergedHeads.some((h) => !h.startsWith("origin/") && !hasCommit(h)
 const usableHeads = [...new Set(mergedHeads)].filter((h) => h.startsWith("origin/") || hasCommit(h));
 const insideMergedPr = (ref) => usableHeads.some((h) => tryGit("merge-base", "--is-ancestor", ref, h) !== null);
 
+const ticketDone = (t) => t.checked || t.stage?.key === "done";
+const allDone = (e) => e.tickets.length > 0 && e.tickets.every(ticketDone);
+
 // In-flight branches: any origin branch (not main) whose PR isn't merged or closed and that
 // changes an epic or adds a run log.
 const branches = [];
@@ -199,6 +221,12 @@ for (const line of (tryGit("for-each-ref", "--format=%(refname:short)|%(committe
   const epicFiles = changed.filter((c) => /^docs\/epics\/\d+[^/]*\.md$/.test(c.path) && c.status !== "D").map((c) => c.path);
   const runLogs = changed.filter((c) => /^docs\/runs\/\d{4}-.*\.md$/.test(c.path) && c.status.startsWith("A")).map((c) => c.path);
   if (!epicFiles.length && !runLogs.length) continue;
+  if (!pr) {
+    // Leftover branch with no PR and no commits for over a week: stale, leave it off.
+    if (Date.now() - new Date(date).getTime() > 7 * 86400000) continue;
+    // Every epic it touches is already fully done on main: nothing in flight here.
+    if (epicFiles.length && epicFiles.every((f) => { const t = show(MAIN, f); return t && allDone(parseEpic(t, f)); })) continue;
+  }
   branches.push({ ref, name, date, pr, epicFiles, runLogs });
 }
 branches.sort((a, b) => new Date(b.date) - new Date(a.date)); // newest first
@@ -217,7 +245,15 @@ for (const b of branches) {
       continue;
     }
     const t = show(b.ref, f);
-    if (t) epics.set(f, { ...parseEpic(t, f), source: b, alsoOn: [] });
+    if (!t) continue;
+    const onBranch = parseEpic(t, f);
+    if (existing && !b.pr) {
+      // A branch with no PR mustn't make a ticket that's Done on main look less done.
+      const mainById = new Map(existing.tickets.map((x) => [x.id, x]));
+      onBranch.tickets = onBranch.tickets.map((x) => (mainById.get(x.id) && ticketDone(mainById.get(x.id)) ? { ...mainById.get(x.id), fromMain: true } : x));
+      if (onBranch.tickets.every((x) => mainById.get(x.id) && ticketDone(mainById.get(x.id)))) continue;
+    }
+    epics.set(f, { ...onBranch, source: b, alsoOn: [] });
   }
 }
 
@@ -240,7 +276,7 @@ for (const b of branches) {
 
 // Effective stage per ticket
 function effectiveStage(ticket, epic) {
-  const onBranch = !!epic.source;
+  const onBranch = !!epic.source && !ticket.fromMain;
   let s = ticket.stage || (ticket.checked ? parseStage("Done") : parseStage("Not started"));
   if (onBranch && (s.key === "done" || ticket.checked)) s = { ...parseStage("In review"), note: epic.source.pr ? "" : "PR being opened" };
   if (!onBranch && ticket.checked && s.key !== "done") s = parseStage("Done");
