@@ -32,10 +32,19 @@ When these disagree, the higher one wins. Record the conflict in the run log.
   `A-<n>`, with a one-line reason. Never block the chain on something you can reasonably
   assume. Only return BLOCKED if a wrong guess would be expensive to undo (data loss, a
   data model that's hard to change, a security or privacy question).
-- If the run belongs to an epic, update that epic's file in `docs/epics/`: tickets are
+- **Every change gets tickets, however small.** Never leave requirements only in the run log.
+  If the run belongs to an epic, use it; if not, add a ticket to the closest existing epic
+  or the project's polish/fixes epic (create that epic from `docs/epics/_template.md` only
+  if the project has none). You write the tickets first, on the run's branch: they don't
+  need to be merged before the build. In the Light lane this is your whole job. Update the
+  epic's file in `docs/epics/`: tickets are
   checklist rows, `- [ ] T-<epic>-<n>: <short description> (FR-x, FR-y) · Stage: <stage>`.
   Keep the `· Stage:` part as it is on existing rows; give new rows the stage Orchestrate
   says the run is at. Orchestrate owns stages (`docs/epics/README.md`).
+
+If Orchestrate says the project wants to review the plan first (a new epic, say), your
+tickets and requirements may go out as a plan-only PR before anything is built; the build
+is added to the same PR after the owner's go-ahead.
 
 ### 2. Slicing the prototype into epics (first big run only)
 

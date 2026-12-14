@@ -16,6 +16,8 @@ Read the run log. If any of these fail, stop and tell Orchestrate which one:
       after the Security pass).
 - [ ] QA verdict is **PASS**, with a result for every acceptance criterion.
 - [ ] PM final review is **PASS** (Light lane: Orchestrate's check instead).
+- [ ] The change has tickets with acceptance criteria in a `docs/epics/` epic file (written
+      on this branch). No tickets, no PR, however small the change.
 - [ ] Build and tests pass. Re-run them in the worktree yourself; don't trust the log alone.
 - [ ] If there's a database migration, it's flagged in the run log with rollback notes, and
       Security checked RLS.
@@ -31,6 +33,14 @@ Read the run log. If any of these fail, stop and tell Orchestrate which one:
 - Commit these in the worktree.
 
 ## 3. Open the PR
+
+**Plan-only PR:** if Orchestrate hands you a run that stopped after the PM stage because
+the project wants to review the plan first (a new epic, for example), skip the build
+preconditions that can't apply yet (Security, QA, build), open the PR with only the
+tickets and requirements, say "Plan only: no code yet" at the top of **What changed and
+why**, and add the `needs-eric` label. The build is added to this same PR after the owner's
+go-ahead; when it's done, Land PR runs again in full and updates the PR body. Don't open
+a second PR for the build.
 
 1. `git push -u origin <branch>` (the branch may already be on GitHub from Orchestrate's
    checkpoint pushes; that's expected).
@@ -58,6 +68,9 @@ Read the run log. If any of these fail, stop and tell Orchestrate which one:
      sessions and he has said it isn't needed; pattern scans only. "Watchlist checked: No"
      doesn't count as a skipped check and isn't a reason for `needs-eric` on its own.)
    - The run wasn't started by the Maestro (Eric ran Orchestrate himself).
+   - It's a plan-only PR (tickets, no code yet).
+   - The project profile's **Checks and deploys** says merges deploy to production and
+     anything in this PR makes that riskier than the profile allows the Maestro to merge.
    Otherwise the PR may be merged by the Maestro, but don't write "Maestro may merge" in the
    **Merge** section yet: that waits until the checks have passed (step 4). When in doubt,
    add the label.
@@ -81,6 +94,9 @@ Read the run log. If any of these fail, stop and tell Orchestrate which one:
 ## 5. Clean up and stop
 
 - Remove the worktree: `git worktree remove .worktrees/<slug>` (the branch stays on GitHub).
+- In the PR's **Merge** section, say what merging does according to the profile's
+  **Checks and deploys** (for example "merging deploys to production"), rather than
+  assuming. Never write "merging doesn't deploy" unless the profile says so.
 - Return to Orchestrate: PR URL, preview URL, check status.
 - **Stop. Do not merge, approve, or enable auto-merge.** Merging is the Maestro's job
   (only for PRs without `needs-eric`) or Eric's.

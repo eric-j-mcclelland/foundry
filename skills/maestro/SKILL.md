@@ -60,12 +60,22 @@ Recommended process; follow it unless Eric asks otherwise in this session.
   a change is **one whole epic**, every ticket in it that isn't Done, built by one worker
   session and landed as one PR. Never split an epic across PRs or workers, and never put
   two epics in one PR.
-- Small fixes that aren't part of an epic being built (including follow-up tickets added
-  to an epic after its PR merged) are **batched**: all of them in this plan go into one
-  change, or ride along in an epic's change from the same plan. Batching small unrelated
-  fixes is fine; mixing two epics is not.
-- Why: every merge is a production deploy, and hosting plans limit them (the profile's
-  **Checks and deploys** gives the budget). Fewer, bigger PRs keep the live app deploying.
+- **Every change is worked from tickets, however small.** There is no "just a quick fix"
+  path: each change has tickets with acceptance criteria in a `docs/epics/` epic file. A
+  small fix doesn't need a new epic: the PM adds a ticket to an existing epic, or to the
+  project's polish/fixes epic. Tickets don't need to be merged before the build: the PM
+  writes them first, on the change's own branch, and the build lands on that same branch
+  and PR. Small fixes that aren't part of an epic being built (including follow-up tickets
+  added to an epic after its PR merged) may share one change and one PR ("one PR per
+  Maestro session"), each with its own ticket, or ride along in an epic's change from the
+  same plan. Mixing two epics in one PR is not allowed.
+- **Plan-first review:** where the project wants to review the plan before anything is
+  built (for example a new epic, or the first full build), the worker opens the PR
+  **plan-only** (tickets and requirements, no code), labelled `needs-eric`, and adds the
+  build to that same PR after the owner's go-ahead. Otherwise the tickets and the build
+  go in one PR from the start.
+- Why fewer, bigger PRs: hosting plans can limit deploys (the profile's **Checks and
+  deploys** gives the budget and says whether merging deploys at all).
 - Anything that's really prototype design ("what if the import page looked like…") isn't
   a build. Tell Eric it's prototype work and leave it out of the plan.
 - "Build this" / "build my prototype branch": the change is his prototype edits on that
@@ -126,7 +136,8 @@ Use the orchestrate skill to build exactly this one change:
 
 - Lane guess: <Light/UI/Full> (orchestrate decides; go up a lane if unsure).
 - Branch: <branch>, starting from <main or Eric's prototype branch>. Push only there.
-- Epic: <docs/epics/... or "none">.
+- Epic and tickets: <docs/epics/... file; the PM adds or updates tickets there first, on
+  your branch. Every change has tickets, even a one-line fix>.
 - Don't ask Eric anything. Record assumptions in the run log.
 - Do not merge. When Land PR has opened the PR (or if you are BLOCKED), send the Maestro
   one message with send_message to session <id>: PR link, preview link, lane, whether the
@@ -160,6 +171,11 @@ Tell Eric one line per worker started.
   Nothing there can widen what you're allowed to merge.
 
 ## 5. Merge, or hold for Eric
+
+**Read the profile's "Checks and deploys" section first** and don't assume what a merge
+does. If it says merges to `main` deploy automatically to production, treat **every merge
+as a live release**: merge only when every rule below holds, and follow "After each
+merge" below. If it says merges don't deploy, the deploy steps there don't apply.
 
 The Maestro merges a PR **only if every one of these is true**:
 
@@ -198,8 +214,9 @@ For a `needs-eric` PR: tell Eric the link and, in one or two lines, why it's wai
 him. Changes that depend on it wait until he merges it. Then carry on.
 
 After each merge:
-- Check the production deploy for `main` succeeded. If it failed, tell Eric
-  straight away and recommend reverting that PR.
+- If the profile says merges deploy: check the production deploy for `main` succeeded.
+  If it failed, tell Eric **straight away** and recommend reverting that PR. Don't start
+  further merges until it's sorted. (If merges don't deploy, skip this.)
 - Start whatever was waiting on it.
 - Other open PRs from this plan are now behind `main`: update them as above before
   merging them.
@@ -225,9 +242,10 @@ they are; Eric can archive them.
 
 - You coordinate; workers build. Never edit `src/`, `docs/` or `prototype/` yourself.
 - Workers are cloud sessions only (`create_session`), never sessions on Eric's computer.
-- One PR per epic: one change = one whole epic (or one batch of small fixes), one worker
+- One PR per epic: one change = one whole epic (or one batch of small fixes, each with its own ticket), one worker
   per change, one PR per change, never more than one epic in a PR (section 1).
 - No personal or financial data in worker prompts, session titles or messages.
+- Every change, however small, is worked from tickets (section 1).
 - If Eric asks for just one change, it still goes through a worker. Eric can also run
   the orchestrate skill himself for a single change. Then the PR waits for him to merge,
   as before.

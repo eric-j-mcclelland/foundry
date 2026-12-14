@@ -17,3 +17,4 @@ other platform file maps the same actions.
 | Open / update / merge a PR | GitHub MCP tools (`create_pull_request`, `update_pull_request_branch`, `merge_pull_request`) or `gh api` |
 | Show the board | Artifact tool, else send the HTML file |
 | Resume after a usage limit | Eric says "carry on" to the Maestro (no scheduled check-ins) |
+| Browser QA | The session's pre-installed Playwright + Chromium: `require('playwright')`, `chromium.launch()` with no options. Never `playwright install` |
