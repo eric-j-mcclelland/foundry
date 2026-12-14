@@ -57,12 +57,22 @@ Foundry's.
 
 | Lane | When | Stages |
 |---|---|---|
-| **Light** | Bug fix, copy or style tweak, docs-only change, or a small UI change built only from existing design-system components. No schema, auth, RLS, dependency, network or new behaviour beyond what an existing FR already says | developer → security (quick scan) → qa → land-pr |
+| **Light** | Bug fix, copy or style tweak, docs-only change, or a small UI change built only from existing design-system components. No schema, auth, RLS, dependency, network or new behaviour beyond what an existing FR already says | pm (tickets only) → developer → security (quick scan) → qa → land-pr |
 | **UI** | Changes what users see or do, no schema or architecture change | pm → designer → developer → security → qa → land-pr |
 | **Full** | New feature, data model or migration, auth, RLS, new dependency or service | pm → designer → architect → developer → security → qa → land-pr |
 
 **Security runs in every lane**, right after the Developer. In the Light lane, ask it for a **quick scan**: secrets, personal or financial data, new network calls, and dependency changes in the diff only. If the quick scan sees anything touching data access, auth or the database, the run moves up to Full. When unsure, go up a lane. Any schema change is always **Full**. Say the lane in one
 line and why.
+
+**Every change has tickets, in every lane.** The lane only decides how much design and
+architecture happens. Before any code, the PM writes the change's tickets with acceptance
+criteria into a `docs/epics/` epic file: a new ticket in the relevant existing epic, or in
+the project's polish/fixes epic if there's no better home (no new epic needed). In the
+Light lane the PM does only this (no PRD rewrite unless a requirement changes). The
+tickets are written **on this run's branch**; they don't have to be merged first, and the
+build lands on the same branch and PR. If the project wants to review the plan first (for
+example a new epic), open the PR **plan-only** after the PM stage (Land PR labels it
+`needs-eric`), stop, and add the build to that same PR once the owner gives the go-ahead.
 
 ## 3. Set up the run
 
@@ -79,7 +89,8 @@ line and why.
 4. Create the run log at `<worktree>/docs/runs/YYYY-MM-DD-<slug>.md` from
    `run-log-template.md` in this skill's folder (or the project's own
    `docs/runs/_template.md`, if it has one). Fill in the request, lane, branch and
-   Eric's prototype branch (if any).
+   Eric's prototype branch (if any). The run log's acceptance criteria are copied from the
+   tickets; the tickets in the epic file are the source of truth.
 5. Set the starting **stages** (see "Keeping the board up to date" below): the run log's
    Stage and, if there's an epic, its `Status: In progress` and every ticket in this run
    at the lane's first stage.
@@ -158,7 +169,7 @@ instead of reading it whole. Don't paste the run log or PRD into the prompt. Aft
   push (see "Keeping the board up to date"). Report in plain language what's blocking,
   what the options are, and what you'd recommend. Leave the worktree in place.
 
-The Light lane has no PM. You check QA's results against the request yourself.
+In the Light lane the PM only writes the tickets (no sign-offs or final review). You check QA's results against the tickets' acceptance criteria yourself.
 
 If Security reports personal data or a secret that's **already been committed or pushed**,
 stop the chain and report it immediately (the Maestro tells Eric). Don't try to clean up
@@ -180,7 +191,7 @@ don't start over:
 
 ## 5. Before handing off
 
-- Ask the PM for the **final review** (not needed in the Light lane).
+- Ask the PM for the **final review** (Light lane: skipped; you check instead).
 - Then invoke the **land-pr** skill with the worktree path and run log path.
 
 ## 6. After land-pr
@@ -198,7 +209,10 @@ don't start over:
 
 - One PR per run; one run per epic, covering all its tickets (every ticket not yet Done).
   Never more than one epic in a run. The one exception to "one thing per run" is the
-  Maestro's batch of small fixes: build the batch it gives you in one run and one PR.
+  Maestro's batch of small fixes: build the batch it gives you in one run and one PR, each
+  fix with its own ticket.
+- Every change is worked from tickets with acceptance criteria in a `docs/epics/` file,
+  however small. Never record requirements only in the run log.
 - Agents never talk to Eric directly mid-run; you relay.
 - If anything looks like a secret (an admin key, `.env` contents, real personal
   data) is about to be committed, stop and report it.

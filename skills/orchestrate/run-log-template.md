@@ -3,7 +3,7 @@
 - **Date:** YYYY-MM-DD
 - **Request (Eric's words):** <quote>
 - **Lane:** Light | UI | Full. <why>
-- **Epic:** <docs/epics/NN-name.md, or "none">
+- **Epic and tickets:** <docs/epics/NN-name.md and the ticket ids. Required: every change has tickets>
 - **Branch / worktree:** `<branch>` / `.worktrees/<slug>`
 - **Built from Eric's prototype branch:** `<branch>`, or "none"
 - **Status in one line:** <kept current by Orchestrate: last verdict and what's next>
@@ -11,7 +11,7 @@
 
 
 ## Acceptance criteria
-<!-- PM fills this in. QA tests exactly these. -->
+<!-- Copied from the tickets in the epic file (the source of truth). QA tests exactly these. -->
 - [ ] AC-1:
 - [ ] AC-2:
 

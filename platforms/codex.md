@@ -29,3 +29,4 @@ this file then, and drop the marks.
 | Open / update / merge a PR | `gh api` (works the same on any platform) |
 | Show the board | Send the HTML file |
 | Resume after a usage limit | Eric says "carry on" |
+| Browser QA | *To confirm.* Use any headless Chromium/Playwright available in the Codex sandbox; if none, QA records that browser QA couldn't run |

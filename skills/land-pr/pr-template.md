@@ -1,6 +1,8 @@
 ## Merge
 <!-- Land PR fills this in. Either "Maestro may merge", or "Waiting for Eric" plus every
-     reason (migration, pipeline or rules change, auth/RLS, outside service, item for Eric). -->
+     reason (migration, pipeline or rules change, auth/RLS, outside service, plan-only PR,
+     item for Eric). Also say what merging does, as the profile's "Checks and deploys"
+     states it (e.g. "merging deploys to production"). -->
 
 ## What changed and why
 <!-- Two to five plain-language bullets. What can Eric now do that he couldn't before? -->
@@ -10,12 +12,14 @@
 - **What to click:** <short steps to see the change>
 
 ## Links
-- **Epic:** <docs/epics/NN-name.md: short name>
+- **Epic and tickets:** <docs/epics/NN-name.md: short name, and the ticket ids built here>
 - **Decision records:** <docs/decisions/NNNN-title.md: what was decided, or "None">
 - **Run log:** <docs/runs/YYYY-MM-DD-slug.md>
 - **Lane:** Light | UI | Full
+- **Plan only (no code yet):** Yes / No
 
 ## Acceptance criteria
+<!-- Taken from the tickets' acceptance criteria. -->
 | # | Criterion | Result | Evidence |
 |---|---|---|---|
 | AC-1 | | PASS / FAIL | |

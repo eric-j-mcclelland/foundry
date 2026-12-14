@@ -40,7 +40,7 @@ Add to the app's `.claude/settings.json` (committed), with the version to use:
 {
   "extraKnownMarketplaces": {
     "foundry": {
-      "source": { "source": "github", "repo": "eric-j-mcclelland/foundry", "ref": "release/v1.0.0" }
+      "source": { "source": "github", "repo": "eric-j-mcclelland/foundry", "ref": "release/v1.1.0" }
     }
   },
   "enabledPlugins": { "foundry@foundry": true }

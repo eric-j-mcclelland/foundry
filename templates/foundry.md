@@ -17,6 +17,18 @@
 - **Required checks (must be green to merge):** <names as they appear on the PR>
 - **Information-only checks (may be neutral/skipped):** <names, or "none">
 - **Deploy budget:** <e.g. about 20 production deploys a month on the free plan>
+- **What merging to main does:** <e.g. "auto-deploys to production" or "nothing deploys on merge".
+  If merges deploy, the Maestro treats every merge as a live release: it checks the deploy
+  after each merge and tells Eric at once if it failed.>
+- **How to check the production deploy:** <where to see it succeeded, or "not applicable">
+
+## Browser QA
+- **Start the app (inside a cloud session):** <install, build and start commands, and the URL/port it serves>
+- **Fake the backend:** <how QA runs the app with no real database or accounts: a fake/demo
+  mode, an env var, or "mock the API calls with Playwright page.route"; list the endpoints
+  and the shape of fake responses; sample fake data>
+- **Key screens and flows to drive:** <routes, and how to reach signed-in screens with fake auth>
+- **Can't be started in a session?** <say so here; QA will record that in the run log>
 
 ## Data rules
 - <money, dates, canonical record shapes, anything stored masked or never stored>
