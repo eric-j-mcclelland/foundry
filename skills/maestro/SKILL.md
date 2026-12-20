@@ -139,6 +139,9 @@ Use the orchestrate skill to build exactly this one change:
 - Epic and tickets: <docs/epics/... file; the PM adds or updates tickets there first, on
   your branch. Every change has tickets, even a one-line fix>.
 - Don't ask Eric anything. Record assumptions in the run log.
+- Run every stage the lane needs as its own agent (foundry:designer for anything users
+  can see, even with only existing components). Never do a stage yourself or skip one to
+  save usage; if usage runs out, stop and pick up later.
 - Do not merge. When Land PR has opened the PR (or if you are BLOCKED), send the Maestro
   one message with send_message to session <id>: PR link, preview link, lane, whether the
   PR has the needs-eric label and why, and the top 3 decisions and deviations.
@@ -179,6 +182,11 @@ merge" below. If it says merges don't deploy, the deploy steps there don't apply
 
 The Maestro merges a PR **only if every one of these is true**:
 
+- [ ] The run log's "Stages run" has a separate agent run, with a PASS verdict, for every
+      stage the lane needs (Designer for any change users can see, Security and QA always,
+      QA with a phone and desktop browser check for visible changes). A worker playing a
+      stage itself, or skipping one "to save usage", is not a pass: send it back to the
+      worker to run the missing agent.
 - [ ] The worker reported that Land PR finished, and the PR body's **Merge** section says
       "Maestro may merge".
 - [ ] The PR does **not** have the `needs-eric` label (Land PR adds it; see the
