@@ -12,6 +12,17 @@ description: Opens the pull request at the end of a Foundry pipeline run. Use on
 
 Read the run log. If any of these fail, stop and tell Orchestrate which one:
 
+- [ ] **Every stage the lane needs has its own agent run recorded** in the run log's
+      "Stages run" (`Ran: foundry:<agent> · VERDICT: PASS`): UI and Full lanes need the
+      Designer; Full needs the Architect; every lane needs Security and QA. A stage done
+      by the worker itself, a "self-review", or skipped "to save usage" doesn't count. If
+      one is missing, refuse and say which stage (Orchestrate reports it to the Maestro).
+- [ ] If the change alters what users see (anything in `src/` screens, components,
+      styles or copy): the lane is UI or Full, the Designer's spec compares the screens to
+      the prototype and design system, and QA recorded a real browser check at phone
+      (~390px) and desktop (~1280px), light and dark if the app has themes. Screenshots
+      are not in the diff.
+- [ ] QA follow-ups marked "needs a Designer decision" are tickets in an epic file.
 - [ ] Security verdict is **PASS**, and it checked the final code (no Developer commits
       after the Security pass).
 - [ ] QA verdict is **PASS**, with a result for every acceptance criterion.

@@ -57,12 +57,16 @@ Foundry's.
 
 | Lane | When | Stages |
 |---|---|---|
-| **Light** | Bug fix, copy or style tweak, docs-only change, or a small UI change built only from existing design-system components. No schema, auth, RLS, dependency, network or new behaviour beyond what an existing FR already says | pm (tickets only) → developer → security (quick scan) → qa → land-pr |
-| **UI** | Changes what users see or do, no schema or architecture change | pm → designer → developer → security → qa → land-pr |
+| **Light** | Changes nothing a user sees: a bug fix with no visible change, docs-only, tooling. No schema, auth, RLS, dependency, network or new behaviour beyond what an existing FR already says | pm (tickets only) → developer → security (quick scan) → qa → land-pr |
+| **UI** | Changes what users see or do (any screen, component, style or copy in `src/`, however small), no schema or architecture change | pm → designer → developer → security → qa → land-pr |
 | **Full** | New feature, data model or migration, auth, RLS, new dependency or service | pm → designer → architect → developer → security → qa → land-pr |
 
 **Security runs in every lane**, right after the Developer. In the Light lane, ask it for a **quick scan**: secrets, personal or financial data, new network calls, and dependency changes in the diff only. If the quick scan sees anything touching data access, auth or the database, the run moves up to Full. When unsure, go up a lane. Any schema change is always **Full**. Say the lane in one
 line and why.
+
+**If a user would see any difference, the Designer runs.** "Uses only existing components",
+"small", "copy only" or "same as the last ticket" are never reasons to skip it: the
+Designer's spec is what keeps the app matching the prototype and design system.
 
 **Every change has tickets, in every lane.** The lane only decides how much design and
 architecture happens. Before any code, the PM writes the change's tickets with acceptance
@@ -150,6 +154,21 @@ so the board moves as soon as each stage finishes. Stages and their meaning:
 
 ## 4. Run the stages
 
+**Every stage is its own agent run.** Invoke the stage's `foundry:` agent; never do its
+work yourself in this session, and never write a "self-review" in place of the PM,
+Designer, Architect, Security or QA. Saving usage or cost is never a reason to merge,
+shorten or skip a stage. If a usage limit stops you, the run pauses and picks up later
+("Picking up after a stop"); it never carries on without the stage.
+
+**Record each stage in the run log** under its section, as one line:
+`Ran: foundry:<agent> · VERDICT: <PASS/REVISE/BLOCKED>`. Land PR refuses to open the PR if
+a stage the lane needs has no such line.
+
+**Browser check:** if users would see a difference, QA's verdict must include its real
+browser check (phone ~390px and desktop ~1280px, light and dark if the app has themes). A QA
+PASS without it is a REVISE back to QA.
+
+
 For each stage in the lane, invoke the agent with: the worktree path, the run log path, and
 what you need from it. Give each agent the relevant FR and A- ids so it can grep the PRD
 instead of reading it whole. Don't paste the run log or PRD into the prompt. After each stage, read its VERDICT:
@@ -165,11 +184,14 @@ instead of reading it whole. Don't paste the run log or PRD into the prompt. Aft
   design system. Counts as a Designer loop (cap 2).
 - **Whenever the Developer changes code after a REVISE, run Security again before QA**,
   even if it was QA that sent it back. Security must always have checked the final code.
+- **QA follow-ups that need a Designer decision** (or any follow-up QA lists but doesn't
+  block on): the PM adds each one as a ticket in the epic file (or the polish/fixes epic),
+  not just a note in the run log.
 - **BLOCKED**, or a cap is hit: stop the chain. Mark the tickets Blocked and checkpoint
   push (see "Keeping the board up to date"). Report in plain language what's blocking,
   what the options are, and what you'd recommend. Leave the worktree in place.
 
-In the Light lane the PM only writes the tickets (no sign-offs or final review). You check QA's results against the tickets' acceptance criteria yourself.
+In the Light lane the PM only writes the tickets (no sign-offs or final review). You check QA's results against the tickets' acceptance criteria yourself (this is the only check you do in place of an agent). If the Developer's diff turns out to change what users see, the run moves up to the UI lane: run the Designer, then Developer, Security and QA again.
 
 If Security reports personal data or a secret that's **already been committed or pushed**,
 stop the chain and report it immediately (the Maestro tells Eric). Don't try to clean up
@@ -214,5 +236,7 @@ don't start over:
 - Every change is worked from tickets with acceptance criteria in a `docs/epics/` file,
   however small. Never record requirements only in the run log.
 - Agents never talk to Eric directly mid-run; you relay.
+- Ticket workers follow the same lanes and stages; Epic mode's Security and QA over the
+  whole epic don't replace a ticket's own stages.
 - If anything looks like a secret (an admin key, `.env` contents, real personal
   data) is about to be committed, stop and report it.

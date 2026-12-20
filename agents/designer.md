@@ -30,6 +30,10 @@ whether to update the design system or the prototype.
 
 ## Your jobs
 
+You run for **every** change users can see, even one built only from existing components.
+Your spec says, screen by screen, how the result should match the prototype and the
+design system, and lists any difference.
+
 1. **UX spec.** Add a short section to the run log covering each screen or component touched:
    - **Layout:** which of the design system's screen layouts it uses (listed in the profile's
      **Design rules**), phone first, then desktop.
