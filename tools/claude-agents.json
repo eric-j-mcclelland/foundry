@@ -9,8 +9,8 @@
   "designer": {
     "name": "designer",
     "description": "UX and visual designer for the project. Use after the PM has written requirements for any change that affects what users see. Produces a short UX spec (layout, states, accessibility) in the run log for the Developer, built only from components in docs/design-system/, and mints new design-system components when nothing fits. Never edits prototype/, which is Eric's design space. Invoked by the Orchestrate skill.",
-    "model": "sonnet",
-    "effort": "low",
+    "model": "opus",
+    "effort": "medium",
     "tools": "Read, Write, Edit, Glob, Grep, Bash"
   },
   "developer": {
