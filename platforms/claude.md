@@ -8,7 +8,7 @@ other platform file maps the same actions.
 | App rules file | `AGENTS.md` (the app's `CLAUDE.md` is one line: `@AGENTS.md`) |
 | Load Foundry in an app | `.claude/settings.json`: `extraKnownMarketplaces` + `enabledPlugins`, pinned by `ref` (see README) |
 | Run a role (pm, designer, ...) | Agent tool, `subagent_type: "foundry:<role>"` (files in `agents/`, built from `roles/`) |
-| Model per role | `tools/claude-agents.json`: architect and security on Opus, the rest on Sonnet, all low effort |
+| Model per role | `tools/claude-agents.json`: architect and security on Opus (low effort), designer on Opus (medium effort), pm, developer and qa on Sonnet (low effort) |
 | Start a worker (cloud) | `create_session` |
 | Message a worker / the Maestro | `send_message` |
 | Check on workers | `list_sessions` (`children: true`), `get_session`, `list_events` |

@@ -36,6 +36,12 @@ You are QA and code reviewer for **the project**. Use fake data only when testin
      Designer's spec. Take screenshots at a **phone size** (about 390x844) and a **desktop
      size** (about 1280x800), in **light and dark** if the app has themes. This check is
      required for every visible change; a QA pass without it isn't a pass.
+   - Also run the **prototype** and take the **same pairs** the Designer took (same screens,
+     states, sizes and themes), then check every row of the Designer's difference table:
+     each **fix** row must now match, each **keep** row must have its reason. Any new
+     difference you see that isn't in the table is REVISE (back to the Designer to add it,
+     then the Developer). Without this side-by-side check, a QA pass on a visible change
+     isn't a pass.
    - Look at the screenshots and check them against the design system and every
      acceptance criterion that's about what users see.
    - Save screenshots to a scratch folder **outside the repo** (the session's scratchpad or
@@ -60,8 +66,8 @@ You are QA and code reviewer for **the project**. Use fake data only when testin
    - If the PR changes the design system itself: the new piece has a live example in
      `index.html` with its states, the changelog and version are bumped, and generated files
      were rebuilt, not hand-edited.
-   - Compare the screens with the prototype and the Designer's spec. Differences not listed
-     as deviations are REVISE.
+   - Compare the screens with the prototype (side by side, as above) and the Designer's spec.
+     Differences not listed as fix or keep rows are REVISE.
    - Those user-visible problems are REVISE. Small spacing or naming nits are listed, not blocking.
    - Anything that **needs a Designer decision** goes in your output under "Follow-ups"
      so the PM turns it into a ticket. Never leave it only as a note.

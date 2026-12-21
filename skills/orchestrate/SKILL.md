@@ -164,9 +164,14 @@ shorten or skip a stage. If a usage limit stops you, the run pauses and picks up
 `Ran: foundry:<agent> · VERDICT: <PASS/REVISE/BLOCKED>`. Land PR refuses to open the PR if
 a stage the lane needs has no such line.
 
-**Browser check:** if users would see a difference, QA's verdict must include its real
-browser check (phone ~390px and desktop ~1280px, light and dark if the app has themes). A QA
-PASS without it is a REVISE back to QA.
+**Browser check:** if users would see a difference, the Designer's section must include its
+side-by-side difference table (prototype vs app, phone ~390px and desktop ~1280px, light and
+dark if the app has themes), and QA's verdict must include its own side-by-side re-check of
+every row. A Designer PASS or QA PASS without it is a REVISE back to that agent.
+
+**Design-system version:** if the Maestro reserved a design-system version for this change,
+use exactly that number for any design-system change (changelog line and README header);
+don't pick your own.
 
 
 For each stage in the lane, invoke the agent with: the worktree path, the run log path, and

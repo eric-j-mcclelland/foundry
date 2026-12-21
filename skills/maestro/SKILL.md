@@ -96,7 +96,13 @@ what's already in flight. Then order the changes:
 - **Side by side** when they touch different parts of the app. At most **3 workers
   running at once**.
 - **One after another** when they touch the same epic, the same screen or the same files,
-  or when one needs the other.
+  or when one needs the other. Two changes that both alter the **shared app frame** (top
+  bar, navigation, page layout) or the **same shared components** never run side by side,
+  even in different epics: each would build on a version the other is replacing.
+- **Reserve design-system versions.** When more than one running change may touch
+  `docs/design-system/`, give each worker its own patch version up front (e.g. 0.18.21,
+  0.18.22, ...) in its starting prompt, and tell it to use exactly that number. Version
+  clashes in the changelog and README are then trivial to merge.
 - **Database changes (migrations) one at a time, in order.** A migration change doesn't
   start until the previous one is merged. Before the first non-trivial migration on real
   data, remind Eric about the test database (the profile's **Pipeline notes**) when you
